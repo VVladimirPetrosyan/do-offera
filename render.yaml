@@ -23,3 +23,5 @@ services:
         sync: false
       - key: TG_CHAT_ID
         sync: false
+      - key: GIGACHAT_AUTHORIZATION_KEY
+        sync: false

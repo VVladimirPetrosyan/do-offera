@@ -16,6 +16,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from db import clean_dsn
+from rag import router as rag_router
 
 DEVICE_RE = re.compile(r"^[a-f0-9]{16}$")
 MAX_PAYLOAD = 1_000_000  # 1 MB cap: drafts with a base64 photo fit well below this
@@ -26,6 +27,7 @@ LEAD_CONTACT_MAX = 120
 LEAD_MSG_MAX = 1000
 
 app = FastAPI(title="do-offera cloud draft", docs_url=None, redoc_url=None)
+app.include_router(rag_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[

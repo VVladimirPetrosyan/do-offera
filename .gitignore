@@ -6,10 +6,16 @@ journal/
 DECISIONS.md
 _trash/
 plans/
+learning/
 .zcode-site/
 .zcode-site.json
 AGENTS.md
 .env
 .env.local
+rag/index.json
+rag/embed-cache.json
+rag/venv/
+rag/model-cache/
 neon.ts
 __pycache__/
+api/model-cache/
