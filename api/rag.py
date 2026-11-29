@@ -109,44 +109,129 @@ PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>до оффера. — RAG базы знаний</title>
+<title>до оффера. — RAG-узел базы знаний</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D9A441'/%3E%3Ctext x='32' y='46' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='38' text-anchor='middle' fill='%230F241D'%3Eд.%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://do-offera.ru/fonts/fonts.css">
 <style>
-  body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#f6f2ea;color:#20242b;margin:0 auto;padding:24px;max-width:720px}
-  h1{font-size:22px}
-  .card{background:#fff;border:1px solid #e4dcc9;border-radius:12px;padding:18px;margin-top:14px}
-  textarea{width:100%;box-sizing:border-box;min-height:70px;font:inherit;padding:10px;border:1px solid #c9bfa4;border-radius:8px}
-  button{margin-top:10px;background:#20242b;color:#f6f2ea;border:0;border-radius:8px;padding:10px 18px;font:inherit;cursor:pointer}
-  .chips button{background:#efe9d9;color:#20242b;margin:4px 4px 0 0;padding:6px 10px;border-radius:999px;font-size:13px}
-  #out{white-space:pre-wrap}
-  .src{color:#6b6455;font-size:13px;margin-top:10px}
-  .note{color:#6b6455;font-size:13px}
+:root{
+  --wood:#FAF8F2;--walnut:#17342B;--walnut-deep:#0F241D;--cream:#EAF2EC;
+  --paper:#FFFFFF;--paper-soft:#F3F1EA;--ink:#1F2A24;--ink-soft:#5C6B60;
+  --line:#E2E0D5;--marker:#D9A441;--pen:#1F5C46;--gold:#E3C27E;--radius:10px;
+  --shadow-card:0 1px 2px rgba(15,36,29,.16),0 6px 18px rgba(15,36,29,.14);
+  --grain-dark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.14' numOctaves='4' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.80 0 0 0 0 0.88 0 0 0 0 0.80 0 0 0 0.10 0'/%3E%3C/filter%3E%3Crect width='640' height='640' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;background-color:var(--wood);background-image:radial-gradient(130% 60% at 50% -8%,rgba(23,52,43,.06),transparent 62%);background-attachment:fixed}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:4px}
+.topbar :focus-visible{outline-color:var(--marker)}
+::selection{background:var(--marker);color:var(--walnut-deep)}
+
+.topbar{position:sticky;top:0;z-index:50;background-color:rgba(23,52,43,.74);background-image:radial-gradient(90% 130% at 50% 0%,rgba(217,164,65,.12),transparent 72%),var(--grain-dark);border-bottom:2px solid;border-image:linear-gradient(90deg,#7d5f2e,#ecd28e 18%,#a8854a 42%,#f4e3ac 62%,#8d6f3c 85%,#7d5f2e) 1;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 2px 14px rgba(8,22,18,.35),inset 0 1px 0 rgba(233,222,190,.14)}
+.topbar-in{max-width:1440px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.wordmark{font-family:"Piazzolla",Georgia,serif;font-style:italic;font-weight:700;font-size:26px;color:var(--cream);letter-spacing:-.01em;white-space:nowrap;text-decoration:none}
+.wordmark em,.sf-mark em,.wm-dot{font-style:italic;color:var(--gold)}
+.savestate{font-size:13px;color:rgba(234,242,236,.78);display:flex;align-items:center;gap:6px;white-space:nowrap;margin-left:auto}
+.savestate .dot{width:8px;height:8px;border-radius:50%;background:#6BA36B;flex:none}
+
+.hero{background-color:var(--walnut);background-image:radial-gradient(90% 130% at 50% 0%,rgba(217,164,65,.14),transparent 72%),var(--grain-dark);color:var(--cream);border-bottom:1px solid rgba(217,164,65,.35)}
+.hero-in{max-width:1440px;margin:0 auto;padding:56px 24px 52px}
+.hero h1{font-family:"Piazzolla",Georgia,serif;font-style:italic;font-weight:700;font-size:clamp(30px,4.2vw,46px);line-height:1.12;letter-spacing:-.015em;color:var(--cream);max-width:760px;text-wrap:balance}
+.hero h1 em{color:var(--gold)}
+.hero-eyebrow{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+.hero-eyebrow::before{content:"";width:28px;height:1px;background:var(--gold);flex:none}
+.hero p{margin-top:16px;font-size:14px;line-height:1.55;color:rgba(234,242,236,.82);max-width:560px}
+
+.wrap{max-width:1440px;margin:0 auto;padding:36px 24px 48px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-card);padding:20px;max-width:720px}
+.card+.card{margin-top:16px}
+.card h2{font-size:15px;font-weight:700;color:var(--ink)}
+textarea{width:100%;box-sizing:border-box;min-height:74px;font:inherit;font-size:14px;padding:11px;border:1px solid var(--line);border-radius:var(--radius);resize:vertical;background:var(--paper-soft);color:var(--ink)}
+textarea:focus{background:var(--paper);outline:3px solid var(--pen);outline-offset:2px}
+.btn-row{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:var(--radius);padding:11px 16px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.75);transition:border-color .15s,background .15s,transform .15s,box-shadow .15s}
+.btn:hover{border-color:var(--ink-soft);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 3px 10px rgba(15,36,29,.16)}
+.btn:active{transform:translateY(1px);box-shadow:none}
+.btn[disabled]{opacity:.6;cursor:default;transform:none}
+.btn-primary{background:var(--marker);border-color:var(--marker);color:var(--walnut-deep);font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 12px rgba(150,112,45,.30)}
+.btn-primary:hover{background:#E4B45C;border-color:#E4B45C}
+.chips{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--paper-soft);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:12.5px}
+.chip:hover{border-color:var(--ink-soft);background:var(--paper)}
+#box[hidden]{display:none}
+#out{white-space:pre-wrap;font-size:14px;line-height:1.55}
+.src{color:var(--ink-soft);font-size:13px;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+
+.sf{background-color:var(--walnut);background-image:radial-gradient(90% 100% at 50% 0%,rgba(217,164,65,.07),transparent 70%),var(--grain-dark);color:var(--cream);margin-top:56px}
+.sf-in{max-width:1440px;margin:0 auto;padding:28px 24px 30px;display:flex;flex-wrap:wrap;gap:18px 48px;align-items:flex-start;justify-content:space-between}
+.sf-mark{font-family:"Piazzolla",Georgia,serif;font-style:italic;font-weight:700;font-size:21px;color:var(--cream);text-decoration:none;letter-spacing:-.01em}
+.sf-brand{max-width:440px}
+.sf-brand p{font-size:14px;line-height:1.5;color:rgba(234,242,236,.72);margin-top:6px}
+.sf-brand a{color:var(--cream);font-weight:600;text-decoration:none}
+.sf a:hover{text-decoration:underline}
+.sf-note{flex-basis:100%;font-size:13px;line-height:1.5;color:rgba(234,242,236,.6);border-top:1px solid rgba(234,242,236,.16);padding-top:14px}
+@keyframes settle{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+body.boot .hero-in{animation:settle .5s cubic-bezier(.22,.61,.36,1) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:1023px){.hero-in{padding:32px 20px 28px}.hero h1{font-size:clamp(26px,7vw,32px)}.wrap{padding:28px 20px 40px}}
+@media (max-width:420px){.hero-in{padding:24px 16px 22px}}
 </style>
 </head>
-<body>
-<h1><em>до оффера.</em> — RAG базы знаний</h1>
-<p class="note">Ассистент отвечает только по найденным документам проекта и
-показывает источники; если данных нет — честно говорит об этом. Вопрос
-анонимен: персональные данные не собираются, в базу входят только публичные
-документы.</p>
-<div class="card">
-  <textarea id="q" placeholder="Например: что входит в полный разбор?"></textarea>
-  <button onclick="ask()">Спросить</button>
-  <div class="chips">
-    <button onclick="ask('Что входит в полный разбор резюме и сколько он стоит?')">полный разбор</button>
-    <button onclick="ask('Проверку резюме на сайте делает нейросеть или правила?')">проверка — нейросеть?</button>
-    <button onclick="ask('Что входит в гайд и по какой цене он продаётся?')">гайд</button>
+<body class="boot">
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="wordmark" href="https://do-offera.ru/">до <em>оффера</em><span class="wm-dot">.</span></a>
+    <div class="savestate"><span class="dot"></span>RAG-узел в проде</div>
   </div>
-</div>
-<div class="card" id="box" hidden>
-  <div id="out"></div>
-  <div class="src" id="src"></div>
-</div>
+</header>
+<section class="hero">
+  <div class="hero-in">
+    <p class="hero-eyebrow">RAG-узел базы знаний</p>
+    <h1>Ассистент, который отвечает <em>строго по документам</em>.</h1>
+    <p>Находит нужные куски базы поиском по смыслу и отвечает с перечнем
+    источников. В базу входят только публичные документы проекта
+    «до оффера.», вопрос анонимен.</p>
+  </div>
+</section>
+<main class="wrap">
+  <div class="card">
+    <h2>Вопрос базе</h2>
+    <textarea id="q" placeholder="Например: что входит в полный разбор?"></textarea>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="ask" onclick="ask()">Спросить</button>
+    </div>
+    <div class="chips">
+      <button class="chip" onclick="ask('Что входит в полный разбор резюме и сколько он стоит?')">полный разбор</button>
+      <button class="chip" onclick="ask('Проверку резюме на сайте делает нейросеть или правила?')">проверка — нейросеть?</button>
+      <button class="chip" onclick="ask('Что входит в гайд и по какой цене он продаётся?')">гайд</button>
+    </div>
+  </div>
+  <div class="card" id="box" hidden>
+    <h2>Ответ</h2>
+    <div id="out"></div>
+    <div class="src" id="src"></div>
+  </div>
+</main>
+<footer class="sf">
+  <div class="sf-in">
+    <div class="sf-brand">
+      <a class="sf-mark" href="https://do-offera.ru/">до <em>оффера</em><span class="wm-dot">.</span></a>
+      <p>Конструктор резюме и разборы «глазами рекрутёра» —
+      <a href="https://do-offera.ru/">do-offera.ru</a>.</p>
+    </div>
+    <div class="sf-note">Техническая площадка — Render free: после простоя сервис
+    просыпается около минуты. Поиск по смыслу — локальная модель e5 (ONNX),
+    генерация — GigaChat API.</div>
+  </div>
+</footer>
 <script>
 const out=document.getElementById('out'),src=document.getElementById('src'),box=document.getElementById('box');
+const askBtn=document.getElementById('ask');
 async function ask(preset){
   const q=(preset||document.getElementById('q').value).trim();
   if(!q)return;
-  out.textContent='Ищу в базе и формирую ответ…';src.textContent='';box.hidden=false;
+  askBtn.disabled=true;askBtn.textContent='Ищу в базе…';
+  out.textContent='';src.textContent='';box.hidden=false;
   try{
     const r=await fetch('/rag/ask?q='+encodeURIComponent(q));
     const d=await r.json();
@@ -154,7 +239,11 @@ async function ask(preset){
     out.textContent=d.answer;
     src.textContent=(d.sources||[]).map(s=>s.source+' (совпадение '+s.score.toFixed(2)+')').join(' · ');
   }catch(e){out.textContent='Ошибка соединения: '+e;}
+  finally{askBtn.disabled=false;askBtn.textContent='Спросить';}
 }
+document.getElementById('q').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask();}
+});
 </script>
 </body>
 </html>
