@@ -32,7 +32,12 @@ def _get():
 
         model_path = hf_hub_download(ONNX_REPO, "onnx/model_quantized.onnx")
         tok_path = hf_hub_download(ONNX_REPO, "tokenizer.json")
-        _session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = 1  # 0.1 CPU on the free tier anyway
+        opts.inter_op_num_threads = 1
+        opts.enable_cpu_mem_arena = False  # stay inside the 512 MB container
+        _session = ort.InferenceSession(
+            model_path, sess_options=opts, providers=["CPUExecutionProvider"])
         _tokenizer = Tokenizer.from_file(tok_path)
         _tokenizer.enable_truncation(max_length=512)
     return _session, _tokenizer
