@@ -250,6 +250,34 @@ document.getElementById('q').addEventListener('keydown',e=>{
 """
 
 
+_faq = json.loads((BASE / "rag-data" / "faq.json").read_text(encoding="utf-8"))
+if _faq["model"] != EMBED_MODEL:
+    raise RuntimeError("rag-data/faq.json was built with a different embedder")
+_faq_matrix = np.array(_faq["vectors"], dtype=np.float32)
+_faq_matrix /= np.linalg.norm(_faq_matrix, axis=1, keepdims=True)
+
+
+@router.get("/rag/search")
+def rag_search(request: Request, q: str):
+    """Semantic FAQ search for the site block: retrieval only — GigaChat is
+    never called here, so the monetized site stays inside the free tier's
+    non-commercial terms (the e5 model is Apache-2.0, free for commerce)."""
+    if not q.strip():
+        raise HTTPException(status_code=400, detail="empty question")
+    if rate_limited(request.client.host if request.client else "unknown", limit=30):
+        raise HTTPException(status_code=429, detail="too many requests")
+    qvec = embed_texts([q.strip()], is_query=True)[0].astype(np.float32)
+    scores = _faq_matrix @ qvec
+    order = np.argsort(scores)[::-1][:3]
+    return {"matches": [
+        {"index": int(i),
+         "question": _faq["entries"][int(i)]["q"],
+         "answer": _faq["entries"][int(i)]["a"],
+         "score": round(float(scores[i]), 2)}
+        for i in order
+    ]}
+
+
 @router.get("/rag", response_class=HTMLResponse)
 def rag_page():
     return PAGE
